@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بقالة العراقي - نظام الإدارة المتكامل</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-invoice, #printable-invoice * {
+                visibility: visible;
+            }
+            #printable-invoice {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
+
+    <!-- القائمة الجانبية لسطح المكتب (Desktop Sidebar) -->
+    <aside class="hidden md:flex flex-col w-64 bg-emerald-900 text-white min-h-screen shrink-0 shadow-xl sticky top-0 h-screen">
+        <div class="p-5 flex items-center gap-3 border-b border-emerald-800">
+            <div class="w-11 h-11 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-xl font-bold shadow-md">
+                <i class="fa-solid fa-basket-shopping"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-tight">بقالة العراقي</h1>
+                <span class="text-xs text-emerald-300 flex items-center gap-1 mt-0.5">
+                    <i class="fa-solid fa-shield-check text-[10px] text-emerald-400"></i> حفظ محلي دائم
+                </span>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+            <button onclick="switchTab('pos')" id="nav-desktop-pos" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold transition-all bg-emerald-600 text-white shadow-sm">
+                <i class="fa-solid fa-cash-register w-6 text-center text-lg"></i>
+                <span>نقطة البيع (كاشير)</span>
+            </button>
+            <button onclick="switchTab('inventory')" id="nav-desktop-inventory" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold transition-all text-emerald-100 hover:bg-emerald-800">
+                <i class="fa-solid fa-boxes-stacked w-6 text-center text-lg"></i>
+                <span>البضائع والمخزون</span>
+            </button>
+            <button onclick="switchTab('purchases')" id="nav-desktop-purchases" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold transition-all text-emerald-100 hover:bg-emerald-800">
+                <i class="fa-solid fa-truck-ramp-box w-6 text-center text-lg"></i>
+                <span>سجل المشتريات</span>
+            </button>
+            <button onclick="switchTab('invoices')" id="nav-desktop-invoices" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold transition-all text-emerald-100 hover:bg-emerald-800">
+                <i class="fa-solid fa-file-invoice-dollar w-6 text-center text-lg"></i>
+                <span>سجل الفواتير</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-desktop-reports" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-semibold transition-all text-emerald-100 hover:bg-emerald-800">
+                <i class="fa-solid fa-chart-pie w-6 text-center text-lg"></i>
+                <span>الجرد والأرباح</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-emerald-800 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-emerald-200 mb-2">
+                <span>العملة:</span>
+                <select id="currency-select" onchange="changeCurrency(this.value)" class="bg-emerald-800 text-white rounded-lg px-2 py-1 border border-emerald-700 outline-none">
+                    <option value="ر.ي">ريال يمني (ر.ي)</option>
+                    <option value="ر.س">ريال سعودي (ر.س)</option>
+                    <option value="ج.م">جنيه مصري (ج.م)</option>
+                    <option value="د.إ">درهم إماراتي (د.إ)</option>
+                    <option value="$">دولار ($)</option>
+                </select>
+            </div>
+            <button onclick="openBackupModal()" class="w-full py-2.5 px-3 bg-emerald-800 hover:bg-emerald-700 rounded-xl text-emerald-100 flex items-center justify-center gap-2 font-medium transition">
+                <i class="fa-solid fa-database"></i> نسخ احتياطي وإعدادات
+            </button>
+        </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 flex flex-col min-w-0">
+        <!-- شريط علوي للجوال (Mobile Header) -->
+        <header class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-30 md:hidden">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-lg shadow">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base leading-none">بقالة العراقي</h1>
+                    <span class="text-[11px] text-emerald-300 flex items-center gap-1 mt-1">
+                        <i class="fa-solid fa-circle text-[7px] text-emerald-400"></i> حفظ تلقائي في الجهاز
+                    </span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <select id="currency-select-mobile" onchange="changeCurrency(this.value)" class="bg-emerald-700 text-white text-xs rounded-lg px-2 py-1.5 border border-emerald-600 outline-none">
+                    <option value="ر.ي">ر.ي</option>
+                    <option value="ر.س">ر.س</option>
+                    <option value="ج.م">ج.م</option>
+                    <option value="د.إ">د.إ</option>
+                    <option value="$">$</option>
+                </select>
+                <button onclick="openBackupModal()" class="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center text-emerald-100 hover:bg-emerald-600">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- شريط الملخص السريع العلوي -->
+        <div class="bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
+            <div class="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-gray-500 font-medium truncate">إجمالي المبيعات</p>
+                        <p id="top-total-sales" class="text-sm sm:text-base font-bold text-emerald-900 truncate">0</p>
+                    </div>
+                </div>
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-2.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-blue-600 text-white flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-gray-500 font-medium truncate">صافي الأرباح</p>
+                        <p id="top-net-profit" class="text-sm sm:text-base font-bold text-blue-900 truncate">0</p>
+                    </div>
+                </div>
+                <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-boxes-packing"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-gray-500 font-medium truncate">عدد الأصناف</p>
+                        <p id="top-total-items" class="text-sm sm:text-base font-bold text-amber-900 truncate">0</p>
+                    </div>
+                </div>
+                <div onclick="switchTab('inventory'); filterLowStock();" class="bg-rose-50 border border-rose-100 rounded-xl p-2.5 flex items-center gap-3 cursor-pointer hover:bg-rose-100 transition">
+                    <div class="w-10 h-10 rounded-lg bg-rose-600 text-white flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-gray-500 font-medium truncate">نواقص المخزون</p>
+                        <p id="top-low-stock" class="text-sm sm:text-base font-bold text-rose-900 truncate">0 صنف</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- حاوية الأقسام -->
+        <div class="p-4 max-w-7xl w-full mx-auto flex-1">
+
+            <!-- ==================== 1. قسم نقطة البيع (الكاشير) ==================== -->
+            <section id="tab-pos" class="tab-content active">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    
+                    <!-- قائمة اختيار البضائع للبيع -->
+                    <div class="lg:col-span-7 flex flex-col gap-4">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200">
+                            <div class="flex flex-col sm:flex-row gap-2.5 justify-between items-center mb-3">
+                                <h2 class="font-bold text-gray-800 flex items-center gap-2 text-base w-full sm:w-auto">
+                                    <i class="fa-solid fa-store text-emerald-600"></i> اختر البضاعة للبيع
+                                </h2>
+                                <button onclick="openProductModal()" class="w-full sm:w-auto text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold px-3 py-2 rounded-xl border border-emerald-200 flex items-center justify-center gap-1.5 transition">
+                                    <i class="fa-solid fa-plus"></i> تعريف صنف جديد سريع
+                                </button>
+                            </div>
+
+                            <!-- شريط البحث والتصنيف -->
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <div class="relative flex-1">
+                                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3.5 text-gray-400"></i>
+                                    <input type="text" id="pos-search" oninput="renderPOSProducts()" placeholder="ابحث باسم المنتج لبيعه فوراً..." class="w-full pr-10 pl-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:bg-white outline-none text-sm">
+                                </div>
+                                <select id="pos-category-filter" onchange="renderPOSProducts()" class="bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="all">جميع التصنيفات</option>
+                                    <option value="مواد غذائية">مواد غذائية</option>
+                                    <option value="ألبان وأجبان">ألبان وأجبان</option>
+                                    <option value="مشروبات وعصائر">مشروبات وعصائر</option>
+                                    <option value="معلبات">معلبات</option>
+                                    <option value="منظفات">منظفات</option>
+                                    <option value="حلويات وتسالي">حلويات وتسالي</option>
+                                    <option value="أخرى">أخرى</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- شبكة المنتجات -->
+                        <div id="pos-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[62vh] overflow-y-auto pr-1">
+                        </div>
+                    </div>
+
+                    <!-- سلة الفاتورة الحالية -->
+                    <div class="lg:col-span-5">
+                        <div class="bg-white rounded-2xl shadow-md border border-gray-200 flex flex-col h-full overflow-hidden sticky top-4">
+                            <div class="bg-emerald-800 text-white p-4 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-receipt text-xl text-emerald-300"></i>
+                                    <div>
+                                        <h3 class="font-bold text-base">فاتورة المبيعات الحالية</h3>
+                                        <p class="text-[11px] text-emerald-200">اضغط على أي منتج لإضافته للفاتورة</p>
+                                    </div>
+                                </div>
+                                <button onclick="clearCart()" class="text-xs bg-rose-500/20 hover:bg-rose-500 text-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-400/30 transition flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> إفراغ
+                                </button>
+                            </div>
+
+                            <!-- اسم العميل
